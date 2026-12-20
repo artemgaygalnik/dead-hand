@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Браузерный Дворецкий Pro</title>
+<style>
+:root{--bg:#0b0e14;--c:#141923;--i:#1d2432;--b:#2a3447;--a:#3b82f6;--g:#10b981;--r:#ef4444;--t:#f1f5f9;--m:#94a3b8}
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;max-width:740px;margin:12px auto;padding:0 10px;background:var(--bg);color:var(--t);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.clk{font-family:monospace;font-size:1.3em;font-weight:700;color:var(--g);background:var(--c);padding:5px 10px;border-radius:9px;border:1px solid var(--b)}
+.card{background:var(--c);padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid var(--b)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.row:last-child{margin-bottom:0}
+textarea,input,select,button{padding:7px 10px;border-radius:7px;border:1px solid var(--b);background:var(--i);color:var(--t);font-size:13px;outline:none}
+textarea{width:100%;min-height:50px;font-family:monospace;resize:vertical}
+button{cursor:pointer;background:var(--a);border-color:var(--a);font-weight:600}
+.sec{background:#232c3d}.ok{background:var(--g);border-color:var(--g);color:#042f2e}.del{background:#ef444422;border-color:#ef444455;color:#fca5a5;padding:4px 8px}
+.grid{display:grid;grid-template-columns:144px 1fr;gap:12px;align-items:center}
+@media(max-width:520px){.grid{grid-template-columns:1fr;justify-items:center}}
+svg{touch-action:none;user-select:none;cursor:pointer}
+.days label{background:var(--i);padding:4px 7px;border-radius:5px;cursor:pointer;border:1px solid var(--b);font-size:12px;user-select:none}
+.days input{display:none}.days label:has(input:checked){background:var(--a);border-color:var(--a)}
+.it{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:9px;background:#181f2c;margin-bottom:6px;border:1px solid var(--b);gap:8px}.it.off{opacity:.45}
+.url{word-break:break-all;color:#60a5fa;font-weight:600}
+.tag{padding:2px 6px;border-radius:5px;background:#263042;font-size:11px;color:var(--m)}.on{background:#065f46;color:#6ee7b7}.md{background:#312e81;color:#c7d2fe}
+.sw{position:relative;width:34px;height:18px;display:inline-block}.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:#334155;border-radius:18px;cursor:pointer;transition:.2s}
+.sl:before{content:"";position:absolute;height:12px;width:12px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+.sl{background:var(--g)}.sw input:checked+.sl:before{transform:translateX(16px)}
+.chat{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;background:#0e121a;padding:8px;border-radius:7px;border:1px solid var(--b)}
+.msg{padding:4px 8px;border-radius:7px;background:#1c2331;max-width:88%}.msg.me{align-self:flex-end;background:#1e3a8a}.msg b{color:var(--g);font-family:monospace;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="top"><h2 style="margin:0">🎩 Дворецкий Pro</h2><span class="clk" id="clk">00:00:00</span></div>
+<div class="card"><div class="row">
+  <button class="sec" onclick="pre('guard')">🛡️ Антивор</button>
+  <button class="sec" onclick="pre('water')">💧 Полив (2ч/5м)</button>
+  <button class="sec" onclick="pre('morn')">☕ Утро</button>
+  <button class="ok" onclick="tst()" style="margin-left:auto">🔓 Тест окон</button>
+</div></div>
+<div class="card"><div class="grid">
+  <svg id="dial" width="142" height="142" viewBox="0 0 150 150">
+    <circle cx="75" cy="75" r="56" fill="none" stroke="#1e2636" stroke-width="14"/>
+    <path id="arc" fill="none" stroke="#3b82f6" stroke-width="14" stroke-linecap="round"/>
+    <text x="75" y="71" text-anchor="middle" fill="#f1f5f9" font-size="13" font-weight="700" id="dTxt">09:00–10:00</text>
+    <text x="75" y="86" text-anchor="middle" fill="#94a3b8" font-size="10" id="dDur">тяни точки</text>
+    <circle id="hO" r="9" fill="#10b981" stroke="#fff" stroke-width="2"/>
+    <circle id="hC" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <div>
+    <div class="row"><textarea id="urls" placeholder="Ссылки с новой строки:&#10;https://rutube.ru"></textarea></div>
+    <div class="row">
+      <select id="mode" onchange="tog()">
+        <option value="fixed">⏰ Точно</option><option value="guard">🛡️ Антивор ±20м</option>
+        <option value="cycle">💧 Полив (N мин)</option><option value="roulette">🎲 Рулетка</option>
+      </select>
+      <span id="bFix"><input type="time" id="tO" value="09:00" oninput="sync()"> → <input type="time" id="tC" value="10:00" oninput="sync()"></span>
+      <span id="bCyc" style="display:none">раз в <input type="number" id="ev" value="120" min="1" style="width:52px">м на <input type="number" id="du" value="5" min="1" style="width:45px">м</span>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="days" id="dBox">
+        <label><input type="checkbox" value="1" checked>Пн</label><label><input type="checkbox" value="2" checked>Вт</label>
+        <label><input type="checkbox" value="3" checked>Ср</label><label><input type="checkbox" value="4" checked>Чт</label>
+        <label><input type="checkbox" value="5" checked>Пт</label><label><input type="checkbox" value="6" checked>Сб</label>
+        <label><input type="checkbox" value="0" checked>Вс</label>
+      </div>
+      <button onclick="add()">+ Добавить</button>
+    </div>
+  </div>
+</div></div>
+<div class="card" id="list"></div>
+<div class="card">
+  <div class="row" style="justify-content:space-between"><span style="color:var(--m)">💬 Журнал действий</span><button class="sec" style="padding:2px 7px;font-size:11px" onclick="logs=[];sLogs()">Очистить</button></div>
+  <div class="chat" id="chat"></div>
+  <div class="row" style="margin-top:6px"><input id="cIn" placeholder="Заметка..." style="flex:1" onkeydown="if(event.key==='Enter')note()"><button class="sec" onclick="note()">OK</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let tasks=JSON.parse(localStorage.getItem('b_t')||'[]'),logs=JSON.parse(localStorage.getItem('b_l')||'[]'),drag=null;
+const wins={},dn=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],toM=s=>{const[h,m]=(s||'00:00').split(':').map(Number);return h*60+m};
+const frM=m=>{m=(Math.round(m/5)*5+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const pt=m=>{const a=(m/1440)*Math.PI*2-Math.PI/2;return[75+56*Math.cos(a),75+56*Math.sin(a)]};
+
+function sync(){
+  const m1=toM($('tO').value),m2=toM($('tC').value),[x1,y1]=pt(m1),[x2,y2]=pt(m2),df=(m2-m1+1440)%1440;
+  $('hO').setAttribute('cx',x1);$('hO').setAttribute('cy',y1);$('hC').setAttribute('cx',x2);$('hC').setAttribute('cy',y2);
+  $('arc').setAttribute('d',`M ${x1} ${y1} A 56 56 0 ${df>720?1:0} 1 ${x2} ${y2}`);
+  $('dTxt').textContent=`${frM(m1)}–${frM(m2)}`;$('dDur').textContent=`${Math.floor(df/60)}ч ${df%60}м`;
+}
+$('dial').onpointerdown=e=>{const r=$('dial').getBoundingClientRect(),x=(e.clientX-r.left)*150/r.width,y=(e.clientY-r.top)*150/r.height,d1=Math.hypot(x-$('hO').cx.baseVal.value,y-$('hO').cy.baseVal.value),d2=Math.hypot(x-$('hC').cx.baseVal.value,y-$('hC').cy.baseVal.value);if(d1<18||d2<18){drag=d1<d2?'tO':'tC';$('dial').setPointerCapture(e.pointerId)}};
+$('dial').onpointermove=e=>{if(!drag)return;const r=$('dial').getBoundingClientRect(),x=(e.clientX-r.left)*150/r.width-75,y=(e.clientY-r.top)*150/r.height-75;let a=Math.atan2(y,x)+Math.PI/2;if(a<0)a+=Math.PI*2;$(drag).value=frM((a/(Math.PI*2))*1440);sync()};
+$('dial').onpointerup=()=>drag=null;
+
+const log=(txt,me=0)=>{logs.push({t:new Date().toTimeString().slice(0,5),txt,me});if(logs.length>40)logs.shift();sLogs()};
+function sLogs(){localStorage.setItem('b_l',JSON.stringify(logs));$('chat').innerHTML=logs.map(m=>`<div class="msg ${m.me?'me':''}"><b>${m.t}</b>${m.txt}</div>`).join('')||'Дворецкий на посту';$('chat').scrollTop=$('chat').scrollHeight}
+function note(){if($('cIn').value.trim()){log($('cIn').value.trim(),1);$('cIn').value=''}}
+function save(){localStorage.setItem('b_t',JSON.stringify(tasks));ren()}
+function tog(){$('bCyc').style.display=$('mode').value==='cycle'?'inline':'none';$('bFix').style.display=$('mode').value==='cycle'?'none':'inline'}
+function pre(t){if(!$('urls').value.trim())$('urls').value='https://rutube.ru';$('mode').value=t==='guard'?'guard':t==='water'?'cycle':'roulette';if(t==='water'){$('ev').value=120;$('du').value=5}tog()}
+function add(){
+  const raw=$('urls').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!raw.length)return;
+  const m=$('mode').value,days=[...$('dBox').querySelectorAll('input:checked')].map(c=>+c.value);
+  if(m==='roulette')tasks.push({id:Date.now(),urls:raw,mode:m,tO:$('tO').value,tC:$('tC').value,days,on:1,oO:0,oC:0,d:'',lm:-1,lt:0});
+  else raw.forEach((u,i)=>tasks.push({id:Date.now()+i,urls:[u],mode:m,tO:$('tO').value,tC:$('tC').value,ev:Math.max(1,+$('ev').value||60),du:Math.max(1,+$('du').value||5),days,on:1,oO:0,oC:0,d:'',nx:Date.now()+5000,cl:0,lm:-1,lt:0}));
+  $('urls').value='';log('Добавлено: '+raw.length);save();
+}
+function swOn(id){const t=tasks.find(x=>x.id===id);if(t){t.on=t.on===0?1:0;if(!t.on&&wins[id]&&!wins[id].closed)wins[id].close();save()}}
+function del(id){if(wins[id]&&!wins[id].closed)wins[id].close();delete wins[id];tasks=tasks.filter(t=>t.id!==id);log('Удалено');save()}
+function go(id){
+  const t=tasks.find(x=>x.id===id);if(!t||Date.now()-(t.lt||0)<5000)return;
+  t.lt=Date.now();const p=t.urls[Math.floor(Math.random()*t.urls.length)];
+  if(wins[id]&&!wins[id].closed)wins[id].close();wins[id]=window.open(p,'_blank');log('Открыл: '+p);
+  if(t.mode==='cycle'){t.cl=Date.now()+t.du*60000;t.nx=Date.now()+t.ev*60000}ren();
+}
+function tst(){const w=window.open('about:blank','_blank');if(w){w.document.write('<h2>✅ Окна разрешены!</h2>');setTimeout(()=>w.close(),1200);log('Тест ОК')}else{log('⚠️ Окна заблокированы!');alert('Разрешите всплывающие окна!')}}
+
+setInterval(()=>{
+  const now=new Date(),ts=Date.now(),td=now.toDateString(),dw=now.getDay(),cm=now.getHours()*60+now.getMinutes();
+  $('clk').textContent=now.toTimeString().slice(0,8);let ch=0;
+  tasks.forEach(t=>{
+    if(t.on===0)return;
+    if(t.d!==td){t.d=td;t.oO=t.mode==='guard'?Math.floor(Math.random()*41)-20:0;t.oC=t.mode==='guard'?Math.floor(Math.random()*41)-20:0;t.lm=-1;ch=1}
+    if(t.days&&!t.days.includes(dw))return;
+    if(t.mode==='cycle'){
+      if(ts>=t.nx&&(!wins[t.id]||wins[t.id].closed)){go(t.id);ch=1}
+      if(t.cl&&ts>=t.cl&&wins[t.id]&&!wins[t.id].closed){wins[id].close();delete wins[t.id];t.cl=0;log('Закрыл после полива');ch=1}
+    }else{
+      const o=(toM(t.tO)+t.oO+1440)%1440,c=t.tC?(toM(t.tC)+t.oC+1440)%1440:null;
+      if(cm===o&&t.lm!==cm){t.lm=cm;go(t.id);ch=1}
+      if(c!==null&&cm===c&&wins[t.id]&&!wins[t.id].closed){wins[t.id].close();delete wins[t.id];log('Закрыл по таймеру');ren()}
+    }
+  });
+  if(ch)save();else if(tasks.some(x=>x.mode==='cycle'&&x.on!==0))ren();
+},1000);
+
+function ren(){
+  if(!tasks.length){$('list').innerHTML='Расписание пусто — потяни точки на часах и добавь ссылку ☝️';return}
+  const lb={fixed:'⏰ Точно',guard:'🛡️ Антивор',cycle:'💧 Полив',roulette:'🎲 Рулетка'},ts=Date.now();
+  $('list').innerHTML=tasks.map(t=>{
+    const op=wins[t.id]&&!wins[t.id].closed,tt=t.urls.length>1?`🎲 ${t.urls.length} ссылок (${t.urls[0]}...)`:t.urls[0];
+    let sc=t.mode==='cycle'?`раз в ${t.ev}м на ${t.du}м`:`${t.tO}→${t.tC||'∞'}`+(t.mode==='guard'?` (${frM(toM(t.tO)+t.oO)}–${t.tC?frM(toM(t.tC)+t.oC):'∞'})`:'');
+    if(t.mode==='cycle'&&t.on!==0){const l=op?Math.max(0,Math.ceil((t.cl-ts)/60000)):Math.max(0,Math.ceil((t.nx-ts)/60000));sc+=op?` (закр через ${l}м)`:` (пуск через ${l}м)`}
+    const ds=t.days&&t.days.length<7?t.days.map(d=>dn[d]).join(','):'Все дни';
+    return`<div class="it ${t.on===0?'off':''}"><div><div class="url">${tt}</div><div style="margin-top:4px"><span class="tag md">${lb[t.mode]}</span> <b>${sc}</b> <span class="tag">${ds}</span> ${op?'<span class="tag on">● открыто</span>':''}</div></div><div class="row" style="flex-wrap:nowrap"><label class="sw"><input type="checkbox" ${t.on!==0?'checked':''} onchange="swOn(${t.id})"><span class="sl"></span></label><button class="sec" onclick="go(${t.id})">▶</button><button class="del" onclick="del(${t.id})">✕</button></div></div>`;
+  }).join('');
+}
+sync();ren();sLogs();
+</script>
+</body>
+</html>
